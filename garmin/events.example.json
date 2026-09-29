@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "name": "My Goal Race",
+      "date": "2026-12-31",
+      "type": "event",
+      "notes": "Half marathon — sub 2:00"
+    }
+  ]
+}

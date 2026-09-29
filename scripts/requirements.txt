@@ -1,0 +1,8 @@
+# Garmin data sync — Python dependencies
+# python-garminconnect by cyberjunky: https://github.com/cyberjunky/python-garminconnect
+# This one library pulls in everything else it needs (curl-cffi, requests, etc.)
+garminconnect>=0.3.6
+
+# Note: the AI backends need NO extra packages.
+#   • CLI backends (Claude/Codex/Cursor) shell out to a tool you install yourself.
+#   • API backends use Python's built-in urllib — no SDK required.

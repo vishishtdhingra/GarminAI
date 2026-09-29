@@ -1,0 +1,14 @@
+{
+  "_comment": "Pick ONE provider. CLI options use your own installed tool + plan. API options read the key from the named environment variable (never stored here).",
+  "_providers": ["claude_cli", "codex_cli", "cursor_cli", "anthropic_api", "openai_api"],
+
+  "provider": "claude_cli",
+
+  "cli_path": "",
+  "cli_extra_args": [],
+
+  "model": "",
+  "api_key_env": "",
+
+  "timeout_seconds": 120
+}

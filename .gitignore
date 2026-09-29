@@ -1,0 +1,52 @@
+# =============================================================================
+#  Garmin AI — .gitignore
+#  Goal: NOTHING personal or secret ever leaves your computer.
+#  Anything matched here stays on your machine and is never committed/pushed.
+# =============================================================================
+
+# --- Secrets: your Garmin login token (NEVER share) --------------------------
+.garmin-tokens/
+
+# --- Secrets: API keys / environment ----------------------------------------
+*.env
+.env
+.env.*
+
+# --- Your live config (contains your phone number, AI choice, etc.) ----------
+# A safe *.example.json template IS committed so others know the shape.
+scripts/bot_config.json
+scripts/ai_config.json
+
+# --- Runtime state (per-machine bookkeeping, not code) -----------------------
+scripts/.bot_state.json
+scripts/.sleep_state.json
+scripts/.workout_seen.json
+scripts/*.state.json
+
+# --- YOUR personal health data -----------------------------------------------
+# Everything under garmin/ is your own data. We keep the folder (via .gitkeep)
+# but never commit its contents. events.example.json shows the shape.
+garmin/*
+!garmin/.gitkeep
+!garmin/events.example.json
+!garmin/dashboard.example.html
+
+# --- Machine-specific Claude Code config (hardcoded local paths) -------------
+.claude/
+
+# --- Python environment / caches ---------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Logs --------------------------------------------------------------------
+logs/
+*.log
+
+# --- macOS / editor cruft ----------------------------------------------------
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/

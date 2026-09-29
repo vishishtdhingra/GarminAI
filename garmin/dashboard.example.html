@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Dashboard</title>
+<style>
+:root {
+  --bg:#f3f5f8; --card:#ffffff; --ink:#151a20; --muted:#5c6572; --faint:#7c8492;
+  --line:#e6e9ee; --accent:#2f6fd0; --rec:#189e80;
+  --shadow:0 1px 1px rgba(16,24,40,.05); --lift:0 2px 4px rgba(16,24,40,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#101317; --card:#191d23; --ink:#e9ecef; --muted:#9aa2ae; --faint:#8b93a1;
+    --line:#282e36; --accent:#5b9bff; --rec:#38cea6;
+    --shadow:0 1px 1px rgba(0,0,0,.35); --lift:0 2px 5px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#101317; --card:#191d23; --ink:#e9ecef; --muted:#9aa2ae; --faint:#8b93a1;
+  --line:#282e36; --accent:#5b9bff; --rec:#38cea6;
+  --shadow:0 1px 1px rgba(0,0,0,.35); --lift:0 2px 5px rgba(0,0,0,.45);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:760px; margin:0 auto; padding:64px 20px; }
+.eyebrow { color:var(--accent); font-weight:600; letter-spacing:.02em; font-size:13px;
+  text-transform:uppercase; margin:0 0 10px; }
+h1 { font-size:30px; line-height:1.15; margin:0 0 12px; letter-spacing:-.02em; }
+.lede { color:var(--muted); font-size:17px; margin:0 0 32px; max-width:52ch; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:22px 24px; box-shadow:var(--shadow); margin-bottom:18px; }
+.card h2 { font-size:16px; margin:0 0 14px; }
+ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+li { position:relative; padding:0 0 18px 44px; counter-increment:step; }
+li:last-child { padding-bottom:0; }
+li::before { content:counter(step); position:absolute; left:0; top:-2px;
+  width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff;
+  font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+li b { display:block; margin-bottom:6px; }
+code, pre { font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:9px;
+  padding:11px 13px; margin:8px 0 0; overflow-x:auto; color:var(--ink); }
+.muted { color:var(--muted); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;
+  margin-top:8px; }
+.ghost { background:var(--card); border:1px dashed var(--line); border-radius:14px;
+  padding:16px; }
+.ghost .k { height:9px; width:46%; background:var(--line); border-radius:5px; }
+.ghost .v { height:22px; width:64%; background:var(--line); border-radius:6px; margin-top:12px; opacity:.75; }
+footer { color:var(--faint); font-size:13px; margin-top:36px; text-align:center; }
+</style>
+<script>
+try { var t = localStorage.getItem('gm-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Garmin AI</p>
+  <h1>Your dashboard is ready to fill in.</h1>
+  <p class="lede">This is a template. Connect your Garmin account and pull your data,
+  and this page turns into your live training &amp; recovery dashboard — read-only,
+  100% on your own computer.</p>
+
+  <div class="card">
+    <h2>Get set up</h2>
+    <ol>
+      <li><b>Run the one-time setup</b>
+        <pre>./setup.sh</pre>
+        <span class="muted">Creates the environment, connects Garmin (read-only), and lets you pick your AI.</span>
+      </li>
+      <li><b>Pull your data</b>
+        <pre>.venv/bin/python scripts/garmin_sync.py --days 30</pre>
+      </li>
+      <li><b>Build your dashboard</b>
+        <pre>.venv/bin/python scripts/build_dashboard.py</pre>
+        <span class="muted">Reload this page — you'll see your real numbers here.</span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Optional: browse it in Obsidian</h2>
+    <p class="muted" style="margin:0">Every sync also writes tagged, cross-linked notes into the
+    <code>garmin/</code> folder. Open that folder as a vault in
+    <a href="https://obsidian.md" style="color:var(--accent)">Obsidian</a> to explore your
+    training as a connected graph.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="ghost"><div class="k"></div><div class="v"></div></div>
+    <div class="ghost"><div class="k"></div><div class="v"></div></div>
+    <div class="ghost"><div class="k"></div><div class="v"></div></div>
+    <div class="ghost"><div class="k"></div><div class="v"></div></div>
+  </div>
+
+  <footer>Built locally from your Garmin data · read-only · nothing is uploaded to Garmin</footer>
+</div>
+</body>
+</html>
