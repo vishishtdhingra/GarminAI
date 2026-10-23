@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta
 
 import events as ev_mod
 import garmin_stats as gs
-from garmin_common import DATA_DIR
+from garmin_common import DATA_DIR, set_title
 
 OUT = DATA_DIR / "dashboard.html"
 
@@ -892,6 +892,7 @@ def _has_data() -> bool:
 
 def main() -> int:
     import sys
+    set_title("GarminAI-dashboard-build")
     # `--example` regenerates the committed template only (no personal data).
     if "--example" in sys.argv[1:]:
         EXAMPLE_OUT.write_text(welcome_html(), encoding="utf-8")

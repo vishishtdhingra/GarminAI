@@ -43,6 +43,7 @@ from garmin_common import (
     m_to_miles,
     nice_date,
     pace_per_km,
+    set_title,
     slugify,
 )
 
@@ -507,6 +508,7 @@ def write_all_notes(days: dict, activities: list) -> tuple[int, int]:
 
 # --- Main --------------------------------------------------------------------
 def main() -> int:
+    set_title("GarminAI-sync")
     parser = argparse.ArgumentParser(description="Sync Garmin data (read-only).")
     parser.add_argument("--days", type=int, default=30,
                         help="How many days back to pull (default 30).")

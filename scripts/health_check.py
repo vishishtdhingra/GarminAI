@@ -66,6 +66,8 @@ def _notify(text: str) -> None:
 
 
 def main() -> int:
+    from garmin_common import set_title
+    set_title("GarminAI-health")
     reply = ai.ask("Reply with exactly: OK")
     healthy = bool(reply)
     today = date.today().isoformat()

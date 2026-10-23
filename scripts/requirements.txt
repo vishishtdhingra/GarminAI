@@ -6,3 +6,7 @@ garminconnect>=0.3.6
 # Note: the AI backends need NO extra packages.
 #   • CLI backends (Claude/Codex/Cursor) shell out to a tool you install yourself.
 #   • API backends use Python's built-in urllib — no SDK required.
+
+# Optional: names the background processes "GarminAI-*" in Activity Monitor.
+# Everything still works without it (the rename just no-ops).
+setproctitle>=1.3

@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 import brief
 import garmin_sync as gsync
 import imessage
-from garmin_common import DATA_JSON, load_client
+from garmin_common import DATA_JSON, load_client, set_title
 
 CONFIG = HERE / "bot_config.json"
 
@@ -32,6 +32,7 @@ def log(msg: str) -> None:
 
 
 def main() -> int:
+    set_title("GarminAI-sleep")
     today = date.today().isoformat()
     state = brief.load_sleep_state()
 

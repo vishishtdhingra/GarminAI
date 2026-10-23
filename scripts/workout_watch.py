@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 import garmin_sync as gsync
 import claude_brain
 import imessage
-from garmin_common import DATA_JSON, load_client
+from garmin_common import DATA_JSON, load_client, set_title
 
 CONFIG = HERE / "bot_config.json"
 SEEN = HERE / ".workout_seen.json"
@@ -48,6 +48,7 @@ def save_seen(s: set) -> None:
 
 
 def main() -> int:
+    set_title("GarminAI-workouts")
     cfg = json.loads(CONFIG.read_text())
     handle = cfg["imessage_handle"]
     prefix = cfg.get("bot_prefix", "🤖")

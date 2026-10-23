@@ -22,6 +22,20 @@ WORKOUTS_DIR = DATA_DIR / "workouts"
 DATA_JSON = DATA_DIR / "data.json"
 
 
+# --- Process title -----------------------------------------------------------
+def set_title(name: str = "GarminAI") -> None:
+    """Rename this process so it's recognizable in Activity Monitor / `ps`.
+
+    Uses setproctitle if available; silently does nothing otherwise (so the
+    project still runs for anyone who hasn't installed that optional package).
+    """
+    try:
+        import setproctitle
+        setproctitle.setproctitle(name)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 # --- Login -------------------------------------------------------------------
 def load_client():
     """

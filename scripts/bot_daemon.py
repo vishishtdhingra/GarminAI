@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import claude_brain
 import imessage
+from garmin_common import set_title
 
 CONFIG = Path(__file__).with_name("bot_config.json")
 STATE = Path(__file__).with_name(".bot_state.json")
@@ -42,6 +43,7 @@ def save_state(rowid: int) -> None:
 
 
 def main() -> int:
+    set_title("GarminAI-bot")
     cfg = json.loads(CONFIG.read_text())
     handle = cfg["imessage_handle"]
     prefix = cfg.get("bot_prefix", "🤖")

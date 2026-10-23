@@ -20,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import events  # noqa: E402  (local module for the events store)
+from garmin_common import set_title  # noqa: E402
 ROOT = HERE.parent
 DASH = ROOT / "garmin" / "dashboard.html"
 DASH_TEMPLATE = ROOT / "garmin" / "dashboard.example.html"
@@ -90,6 +91,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def main() -> int:
+    set_title("GarminAI-dashboard")
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
         print(f"dashboard server: http://localhost:{PORT}", flush=True)

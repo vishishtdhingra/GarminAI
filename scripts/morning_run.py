@@ -103,6 +103,8 @@ def run_routine() -> int:
 
 
 def main(argv: list[str]) -> int:
+    from garmin_common import set_title
+    set_title("GarminAI-morning")
     force = "--force" in argv
     if not force and not _should_run_now():
         return 0  # quiet: not time yet, or already sent today
