@@ -11,6 +11,8 @@
 *.env
 .env
 .env.*
+# ...but DO ship the safe template that shows the shape:
+!scripts/secrets.example.env
 
 # --- Your live config (contains your phone number, AI choice, etc.) ----------
 # A safe *.example.json template IS committed so others know the shape.
@@ -21,6 +23,8 @@ scripts/ai_config.json
 scripts/.bot_state.json
 scripts/.sleep_state.json
 scripts/.workout_seen.json
+scripts/.morning_state.json
+scripts/.health_state.json
 scripts/*.state.json
 
 # --- YOUR personal health data -----------------------------------------------

@@ -27,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "scripts" / "ai_config.json"
 EXAMPLE_PATH = ROOT / "scripts" / "ai_config.example.json"
+# Git-ignored secrets (tokens / API keys). key=value per line, '#' comments ok.
+SECRETS_PATH = ROOT / "scripts" / "secrets.env"
 
 # Where CLIs commonly install, in case they're not on PATH under launchd.
 _EXTRA_BIN_DIRS = [
@@ -67,6 +69,29 @@ DEFAULT_CONFIG = {
 }
 
 
+# --- secrets -----------------------------------------------------------------
+def load_secrets() -> dict:
+    """Parse scripts/secrets.env (git-ignored) into a dict. Never logged."""
+    out: dict[str, str] = {}
+    if not SECRETS_PATH.exists():
+        return out
+    try:
+        for line in SECRETS_PATH.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip().strip('"').strip("'")
+    except Exception:  # noqa: BLE001
+        return out
+    return out
+
+
+def _merged_env() -> dict:
+    """Current environment plus anything in secrets.env (secrets win)."""
+    return {**os.environ, **load_secrets()}
+
+
 # --- config ------------------------------------------------------------------
 def load_config() -> dict:
     """Read ai_config.json, falling back to the example, then to defaults."""
@@ -102,6 +127,7 @@ def _run_cli(argv: list[str], timeout: int) -> str | None:
             argv,
             capture_output=True, text=True, timeout=timeout,
             cwd=tempfile.gettempdir(),  # neutral dir: don't load project skills/tools
+            env=_merged_env(),          # inject CLAUDE_CODE_OAUTH_TOKEN etc.
         )
         out = (r.stdout or "").strip()
         if r.returncode == 0 and out:
@@ -136,7 +162,7 @@ def _ask_api(provider: str, prompt: str, cfg: dict) -> str | None:
 
     d = _API_DEFAULTS[provider]
     key_env = cfg.get("api_key_env") or d["key_env"]
-    api_key = os.environ.get(key_env, "").strip()
+    api_key = _merged_env().get(key_env, "").strip()
     if not api_key:
         return None
     model = cfg.get("model") or d["model"]
@@ -201,7 +227,10 @@ def status() -> str:
     provider = cfg.get("provider", "claude_cli")
     if provider in _CLI_BINARIES:
         exe = find_cli(provider, cfg.get("cli_path", ""))
-        return (f"{provider}: {'found at ' + exe if exe else 'NOT found on PATH'}")
+        where = ("found at " + exe) if exe else "NOT found on PATH"
+        tok = "yes" if _merged_env().get("CLAUDE_CODE_OAUTH_TOKEN") else "no"
+        extra = f", CLAUDE_CODE_OAUTH_TOKEN set: {tok}" if provider == "claude_cli" else ""
+        return f"{provider}: {where}{extra}"
     if provider in _API_DEFAULTS:
         env = cfg.get("api_key_env") or _API_DEFAULTS[provider]["key_env"]
         have = "set" if os.environ.get(env) else "MISSING"
