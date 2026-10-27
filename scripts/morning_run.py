@@ -32,7 +32,9 @@ sys.path.insert(0, str(HERE))
 STATE = HERE / ".morning_state.json"
 BOT_CONFIG = HERE / "bot_config.json"
 DEFAULT_HOUR, DEFAULT_MIN = 7, 28
-WINDOW_HOURS = 5  # only fire within this many hours of the morning time
+WINDOW_HOURS = 14  # fire on the first wake from the morning time until ~evening,
+                   # so a laptop that was asleep all morning still delivers that day
+                   # (but never in the middle of the night)
 
 
 def log(msg: str) -> None:
