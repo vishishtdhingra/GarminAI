@@ -101,6 +101,14 @@ def run_routine() -> int:
         log(f"brief: {'sent' if ok else 'FAILED: ' + detail}")
     except Exception as e:  # noqa: BLE001
         log(f"brief error: {e}")
+
+    # 4) daily AI health probe — guarantees at least one check per day even if
+    #    the laptop sleeps through the health-check agent's own schedule.
+    try:
+        import health_check
+        health_check.main()
+    except Exception as e:  # noqa: BLE001
+        log(f"health check error: {e}")
     return 0
 
 
