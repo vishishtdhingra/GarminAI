@@ -12,22 +12,75 @@ never leave your computer, and nothing is ever written back to Garmin.
 
 ## Quick start
 
+Clone the repo, then **double-click `Setup GarminAI.command`** in Finder — or in
+a terminal:
+
 ```bash
 git clone <your-fork-url> Garmin-ai
 cd Garmin-ai
 ./setup.sh
 ```
 
-`setup.sh` creates a private Python environment, installs dependencies, and
-runs a short walkthrough that:
+The setup creates a private Python environment, installs dependencies, and walks
+you through everything in order:
 
-1. **Connects your Garmin account** (read-only — password used once for a login
+1. **Connect your Garmin account** (read-only — password used once for a login
    token, never stored).
-2. **Lets you pick your AI** (Claude / Codex / Cursor CLI, or an API key).
-3. Optionally sets up the iMessage coach bot (macOS).
+2. **Pick your AI** (Claude / Codex / Cursor CLI, or an Anthropic/OpenAI API key).
+3. **iMessage** — your self-handle + the two macOS permissions it needs (below).
+4. **Choose the time** your morning brief should arrive.
+5. **Download your history** (as far back as you want).
+6. **Turn on the background services** + a daily wake, and build your dashboard.
 
-Prerequisites: Python 3.10+ (or [uv](https://astral.sh/uv)), and — if you go
-the CLI route — the AI CLI of your choice installed and logged in.
+Prerequisites: **macOS** (the iMessage parts are Mac-only), Python 3.10+ (or
+[uv](https://astral.sh/uv)), and — if you pick a CLI AI — that CLI installed and
+logged in.
+
+---
+
+## macOS permissions & iMessage (the one part you must click)
+
+The coach texts **you** on iMessage and reads your replies. macOS guards those
+two abilities, and **no script can grant them for you** — you toggle them once:
+
+1. **Full Disk Access** — lets the bot *read* your incoming messages
+   (`~/Library/Messages/chat.db`).
+   System Settings ▸ Privacy & Security ▸ **Full Disk Access** ▸ `+`, then add your
+   project's Python: `.venv/bin/python` (the setup prints the exact path; in the
+   file picker press **Cmd+Shift+G** and paste it).
+2. **Automation ▸ Messages** — lets the bot *send*. The first time it sends,
+   macOS pops up “allow control of Messages” — click **OK**.
+
+**Your iMessage handle:** use your **Apple ID email**. It reaches you on any
+device signed into iMessage, even if your phone number or SIM changes (e.g. while
+travelling) — a phone number can silently stop delivering.
+
+**On-time morning delivery:** the setup schedules a daily `pmset` wake at your
+chosen time (needs your admin password). For the most reliable delivery, keep the
+Mac on power overnight. If it's asleep/off, the brief still arrives the first time
+you open the laptop that day.
+
+---
+
+## Background services
+
+Setup installs these as per-user launchd agents (`com.garminai.*`):
+
+| service | what it does |
+|---|---|
+| morning brief | syncs, rebuilds the dashboard, texts your brief, checks the AI |
+| iMessage bot | answers “coach me” and questions, always on |
+| workout-watch | texts a take on each new workout |
+| sleep-watch | texts once last night's sleep syncs |
+| dashboard | serves http://localhost:8765 |
+| health-check | warns you by text if the AI backend goes unreachable |
+
+Manage them anytime:
+
+```bash
+.venv/bin/python scripts/install_services.py     # (re)install + schedule wake
+.venv/bin/python scripts/uninstall_services.py   # stop & remove everything
+```
 
 ---
 
