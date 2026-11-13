@@ -28,6 +28,7 @@ from pathlib import Path
 import ai
 from garmin_common import ROOT, TOKENSTORE
 
+IS_MAC = sys.platform == "darwin"
 SCRIPTS = ROOT / "scripts"
 AI_CONFIG = SCRIPTS / "ai_config.json"
 BOT_CONFIG = SCRIPTS / "bot_config.json"
@@ -141,6 +142,12 @@ def step_ai() -> None:
 # --- Step 3: iMessage self-setup --------------------------------------------
 def step_imessage() -> None:
     hr(f"Step 3 of {NSTEPS} — iMessage (so your coach can text you)")
+    if not IS_MAC:
+        print("iMessage is Apple-only, so the text-your-coach features aren't available")
+        print("on this system. Everything else still works: data sync, the dashboard,")
+        print("the Obsidian vault, and asking your coach from the terminal/dashboard.")
+        print("See the README's ‘Windows users’ section. Skipping this step.")
+        return
     print("The coach texts YOU on iMessage and reads your replies. macOS only.")
     if not yesno("Set up iMessage now?", default_yes=True):
         print("Skipped. You can edit scripts/bot_config.json later.")
@@ -181,6 +188,10 @@ def step_imessage() -> None:
 # --- Step 4: morning brief time ---------------------------------------------
 def step_time() -> None:
     hr(f"Step 4 of {NSTEPS} — When should your morning brief arrive?")
+    if not IS_MAC:
+        print("The scheduled morning iMessage is macOS-only, so there's no time to set")
+        print("here. On Windows you can schedule a daily data sync instead (README).")
+        return
     cfg = _load_bot_cfg()
     cur = f"{int(cfg.get('morning_hour', 7)):02d}:{int(cfg.get('morning_minute', 25)):02d}"
     while True:
@@ -222,6 +233,12 @@ def step_backfill() -> None:
 # --- Step 6: install services ------------------------------------------------
 def step_services() -> None:
     hr(f"Step 6 of {NSTEPS} — Turn on the automatic services")
+    if not IS_MAC:
+        print("Automatic services use macOS launchd. On Windows/Linux, schedule")
+        print("garmin_sync.py + build_dashboard.py yourself (README ‘Windows users’).")
+        print("You can still run the dashboard now:")
+        print("    .venv/bin/python scripts/dashboard_server.py   → http://localhost:8765")
+        return
     print("This installs background jobs that run by themselves:")
     print("  • morning brief   • iMessage coach bot   • workout & sleep watchers")
     print("  • dashboard server (localhost:8765)   • daily AI health-check")

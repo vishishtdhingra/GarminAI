@@ -152,6 +152,11 @@ def schedule_wake() -> None:
 
 
 def main() -> int:
+    if sys.platform != "darwin":
+        print("Automatic background services use macOS launchd, so this installer is")
+        print("macOS-only. On Windows/Linux, schedule these yourself (see the README's")
+        print("‘Windows users’ section): garmin_sync.py + build_dashboard.py on a timer.")
+        return 1
     print("Installing Garmin AI background services…")
     install()
     if "--no-wake" not in sys.argv[1:]:

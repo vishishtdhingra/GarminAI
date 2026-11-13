@@ -8,6 +8,11 @@ never leave your computer, and nothing is ever written back to Garmin.
 > Bring your own AI: use the **Claude, Codex, or Cursor CLI** you already have,
 > or plug in an **Anthropic / OpenAI API key**. You choose during setup.
 
+> **Platform note:** the data sync, dashboard, Obsidian vault, and AI coach work
+> on **macOS, Windows, and Linux**. The **text-yourself features** (morning brief,
+> coach bot, workout/sleep texts) rely on **iMessage and are macOS-only**. Windows
+> users: see [Windows users](#windows-users) below.
+
 ---
 
 ## Quick start
@@ -81,6 +86,43 @@ Manage them anytime:
 .venv/bin/python scripts/install_services.py     # (re)install + schedule wake
 .venv/bin/python scripts/uninstall_services.py   # stop & remove everything
 ```
+
+---
+
+## Windows users
+
+Everything **except iMessage** works on Windows. You get your data, the
+dashboard, the Obsidian vault, and an AI coach you can ask from the terminal —
+but **no self-texting** (morning brief / coach bot / workout texts), because
+those use Apple's iMessage, which only exists on macOS.
+
+The `Setup GarminAI.command` / `setup.sh` launcher is mac/Linux shell, so on
+Windows run these steps once in **PowerShell** from the project folder:
+
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\python -m pip install -r scripts\requirements.txt
+.venv\Scripts\python scripts\garmin_login.py          # one-time Garmin login
+.venv\Scripts\python scripts\garmin_sync.py --days 365 # download history (use a bigger number for more)
+.venv\Scripts\python scripts\build_dashboard.py
+```
+
+Then day to day:
+
+```powershell
+.venv\Scripts\python scripts\dashboard_server.py       # http://localhost:8765
+.venv\Scripts\python scripts\ai.py "coach me - hard or easy today?"
+```
+
+**Keep it updated automatically** with **Task Scheduler**: create a Basic Task
+that runs daily and launches
+`...\.venv\Scripts\python.exe` with argument
+`...\scripts\garmin_sync.py --days 7`, then a second action for
+`...\scripts\build_dashboard.py`. (Reading your watch still needs nothing on
+Windows — it's all over the internet to Garmin, read-only.)
+
+> Prefer the full experience? Running the project under **WSL2** behaves like
+> Linux (same caveat: no iMessage), and the bash `setup.sh` works there.
 
 ---
 
