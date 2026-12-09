@@ -26,16 +26,21 @@ cd Garmin-ai
 ./setup.sh
 ```
 
-The setup creates a private Python environment, installs dependencies, and walks
-you through everything in order:
+The setup creates a private Python environment, installs dependencies, then opens
+the **Configurator** — a local web page (`http://localhost:8766`, served by a tiny
+backend on your Mac; nothing leaves the machine) where you do everything in one
+place, with a status badge next to each step:
 
-1. **Connect your Garmin account** (read-only — password used once for a login
-   token, never stored).
+1. **Connect your Garmin account** — opens a Terminal for the one-time login so
+   your password is typed hidden and only a token is saved (never your password).
 2. **Pick your AI** (Claude / Codex / Cursor CLI, or an Anthropic/OpenAI API key).
 3. **iMessage** — your self-handle + the two macOS permissions it needs (below).
 4. **Choose the time** your morning brief should arrive.
-5. **Download your history** (as far back as you want).
-6. **Turn on the background services** + a daily wake, and build your dashboard.
+5. **Download your history** (as far back as you want; runs in the background).
+6. **Turn on the background services**, then build your dashboard.
+
+Re-open the Configurator anytime with **`Configure GarminAI.command`**. Prefer a
+terminal walkthrough? Run `.venv/bin/python scripts/onboard.py` instead.
 
 Prerequisites: **macOS** (the iMessage parts are Mac-only), Python 3.10+ (or
 [uv](https://astral.sh/uv)), and — if you pick a CLI AI — that CLI installed and

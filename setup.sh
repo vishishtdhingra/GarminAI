@@ -42,9 +42,20 @@ else
   "$PY" -m pip install -r scripts/requirements.txt
 fi
 
-# 3) Run the guided walkthrough
-echo "→ Starting the setup walkthrough…"
-"$PY" scripts/onboard.py
-
+# 3) Open the Configurator (a local web page that does the rest)
+URL="http://localhost:8766/"
+echo "→ Opening the Configurator at $URL"
+echo "   Configure everything there (Garmin, AI, iMessage, time, history, services)."
+echo "   Prefer a terminal walkthrough instead?  Ctrl-C, then: $PY scripts/onboard.py"
 echo
-echo "Done. Re-run ./setup.sh anytime to change your AI or re-connect Garmin."
+"$PY" scripts/config_server.py &
+CFG_PID=$!
+sleep 1
+if command -v open >/dev/null 2>&1; then
+  open "$URL"
+else
+  echo "   Open this in your browser: $URL"
+fi
+echo "The Configurator is running. Keep this window open while you use it;"
+echo "close it (or press Ctrl-C) when you're done."
+wait "$CFG_PID"

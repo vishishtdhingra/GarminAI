@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garmin AI — Configure</title>
+<style>
+:root {
+  --bg:#f3f5f8; --card:#fff; --ink:#151a20; --muted:#5c6572; --line:#e6e9ee;
+  --accent:#2f6fd0; --ok:#189e80; --warn:#c1811a; --bad:#d55f49;
+  --shadow:0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#101317; --card:#191d23; --ink:#e9ecef; --muted:#9aa2ae; --line:#282e36;
+  --accent:#5b9bff; --ok:#38cea6; --warn:#e0ab4d; --bad:#f0806a;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:720px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.02em; }
+.sub { color:var(--muted); margin:0 0 24px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:20px 22px; box-shadow:var(--shadow); margin-bottom:16px; }
+.card h2 { font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:9px; }
+.card p.note { color:var(--muted); font-size:13.5px; margin:4px 0 14px; }
+.badge { font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px;
+  border:1px solid var(--line); color:var(--muted); margin-left:auto; }
+.badge.ok { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,transparent); }
+.badge.bad { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,transparent); }
+label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+input[type=text], input[type=number], input[type=time], select {
+  width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:9px;
+  background:var(--bg); color:var(--ink); font-size:14px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.radio { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14px; }
+button { appearance:none; border:1px solid var(--accent); background:var(--accent);
+  color:#fff; font-size:14px; font-weight:600; padding:9px 15px; border-radius:9px;
+  cursor:pointer; margin-top:12px; }
+button.secondary { background:transparent; color:var(--accent); }
+button:disabled { opacity:.5; cursor:default; }
+.msg { font-size:13px; margin-top:10px; padding:9px 11px; border-radius:9px;
+  background:var(--bg); border:1px solid var(--line); white-space:pre-wrap; display:none; }
+.msg.show { display:block; }
+.step-n { display:inline-flex; width:24px; height:24px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:13px; align-items:center;
+  justify-content:center; flex:none; }
+code { font:12.5px ui-monospace,Menlo,monospace; background:var(--bg);
+  padding:1px 5px; border-radius:5px; }
+.hint { color:var(--muted); font-size:12.5px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Set up your Garmin AI coach</h1>
+  <p class="sub">Everything runs on this Mac and stays on it. Work top to bottom — the
+  badges turn green as each piece is ready.</p>
+
+  <!-- 1. Garmin -->
+  <div class="card">
+    <h2><span class="step-n">1</span> Connect Garmin <span id="b-garmin" class="badge">checking…</span></h2>
+    <p class="note">Read-only. Your password is typed in a Terminal window (hidden), used once
+    for a login token, and never stored or seen by this page.</p>
+    <button onclick="garminLogin()">Connect Garmin (opens Terminal)</button>
+    <div id="m-garmin" class="msg"></div>
+    <div id="data-range" class="hint"></div>
+  </div>
+
+  <!-- 2. AI -->
+  <div class="card">
+    <h2><span class="step-n">2</span> Choose your AI <span id="b-ai" class="badge">checking…</span></h2>
+    <p class="note">Writes your coach's replies. CLI options use a tool you're already
+    logged into (usually free with your plan).</p>
+    <div id="ai-opts">
+      <label class="radio"><input type="radio" name="ai" value="claude_cli" checked> Claude CLI (recommended)</label>
+      <label class="radio"><input type="radio" name="ai" value="codex_cli"> Codex CLI</label>
+      <label class="radio"><input type="radio" name="ai" value="cursor_cli"> Cursor CLI</label>
+      <label class="radio"><input type="radio" name="ai" value="anthropic_api"> Anthropic API key</label>
+      <label class="radio"><input type="radio" name="ai" value="openai_api"> OpenAI API key</label>
+    </div>
+    <div id="api-note" class="hint" style="display:none"></div>
+    <button onclick="saveAI()">Save AI choice</button>
+    <div id="m-ai" class="msg"></div>
+  </div>
+
+  <!-- 3. iMessage -->
+  <div class="card" id="imsg-card">
+    <h2><span class="step-n">3</span> iMessage <span id="b-imsg" class="badge">checking…</span></h2>
+    <p class="note">So your coach can text you. Use your <b>Apple ID email</b> — it reaches you
+    on any device even if your phone number changes.</p>
+    <label>Your iMessage handle (Apple ID email, or phone +countrycode)</label>
+    <input id="handle" type="text" placeholder="you@icloud.com">
+    <div class="row">
+      <div style="flex:1"><label>Goal race (optional)</label><input id="race" type="text" placeholder="Air Force Half"></div>
+      <div style="flex:1"><label>Race date (optional)</label><input id="racedate" type="text" placeholder="2026-12-31"></div>
+    </div>
+    <button onclick="saveImsg()">Save handle</button>
+    <div id="m-imsg" class="msg"></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+    <p class="note" style="margin-top:0"><b>One macOS permission needs a click:</b> Full Disk
+    Access lets the bot read your incoming messages. Click below, toggle your project's
+    <code>.venv/bin/python</code> on, then re-check. (Sending is approved by a popup the first
+    time it sends.)</p>
+    <div class="row">
+      <button class="secondary" onclick="openFDA()">Open Full Disk Access</button>
+      <button class="secondary" onclick="refresh()">Re-check permission</button>
+      <button class="secondary" onclick="testImsg()">Send test message</button>
+    </div>
+    <div id="m-perm" class="msg"></div>
+  </div>
+
+  <!-- 4. Morning time -->
+  <div class="card" id="time-card">
+    <h2><span class="step-n">4</span> Morning brief time <span id="b-time" class="badge"></span></h2>
+    <p class="note">When your daily brief should arrive. Setup can wake the Mac then (that
+    step asks for your password in Terminal).</p>
+    <div class="row">
+      <input id="time" type="time" value="07:25" style="max-width:150px">
+      <button onclick="saveTime()">Save time</button>
+    </div>
+    <div id="m-time" class="msg"></div>
+  </div>
+
+  <!-- 5. History -->
+  <div class="card">
+    <h2><span class="step-n">5</span> Download history <span id="b-data" class="badge"></span></h2>
+    <p class="note">Pulled day-by-day, so a long history takes a while (~1–2 min per month).
+    Runs in the background; your dashboard fills in as it goes.</p>
+    <div class="row">
+      <label style="margin:0">Years back:</label>
+      <input id="years" type="number" value="3" min="1" max="20" style="max-width:90px">
+      <button onclick="backfill()" id="btn-backfill">Download my history</button>
+    </div>
+    <div id="m-data" class="msg"></div>
+  </div>
+
+  <!-- 6. Services -->
+  <div class="card" id="svc-card">
+    <h2><span class="step-n">6</span> Turn on automatic services <span id="b-svc" class="badge"></span></h2>
+    <p class="note">Installs the background jobs: morning brief, iMessage bot, workout & sleep
+    watchers, dashboard server, and the AI health-check.</p>
+    <button onclick="installSvc()">Install &amp; start services</button>
+    <div id="m-svc" class="msg"></div>
+  </div>
+
+  <p class="sub" style="text-align:center;margin-top:24px">When every badge is green you're done —
+  open your dashboard at <code>http://localhost:8765</code>.</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+function msg(id, text, kind) { const e=$(id); e.textContent=text; e.className='msg show'+(kind?(' '+kind):''); }
+function post(path, body) {
+  return fetch(path, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body||{})}).then(r=>r.json());
+}
+function badge(id, ok, textOk, textNo) {
+  const e=$(id); e.className='badge '+(ok?'ok':'bad'); e.textContent = ok?(textOk||'ready ✓'):(textNo||'not set');
+}
+
+function refresh() {
+  return fetch('/status').then(r=>r.json()).then(s => {
+    badge('#b-garmin', s.garmin_connected, 'connected ✓', 'not connected');
+    const d=s.data; $('#data-range').textContent = d.days
+      ? `${d.days} days of data (${d.first} → ${d.last}), ${d.workouts} workouts.` : '';
+    const aiOk = s.ai && (s.ai.includes('found') || s.ai.includes('set: yes'));
+    badge('#b-ai', aiOk, 'ready ✓', 'check AI');
+    badge('#b-imsg', !!s.imessage_handle && s.fda_ok, 'ready ✓',
+      s.imessage_handle ? (s.fda_ok?'ready ✓':'grant access') : 'no handle');
+    if (s.imessage_handle) $('#handle').placeholder = s.imessage_handle;
+    if (s.race_name) $('#race').placeholder = s.race_name;
+    $('#b-time').className='badge ok'; $('#b-time').textContent = s.morning;
+    $('#time').value = s.morning;
+    badge('#b-data', d.days>0, d.days+' days', 'none yet');
+    badge('#b-svc', s.services_installed, 'running ✓', 'not installed');
+    // Mac-only sections
+    if (!s.is_mac) {
+      for (const id of ['#imsg-card','#time-card','#svc-card'])
+        $(id).style.opacity = .5;
+      msg('#m-imsg','iMessage features are macOS-only. On Windows/Linux use the dashboard and terminal coach (see README).','');
+    }
+    return s;
+  });
+}
+
+function garminLogin() {
+  post('/garmin_login').then(r => {
+    msg('#m-garmin', r.message || (r.ok?'Terminal opened.':r.error), r.ok?'':'');
+    // Poll for the token to appear.
+    let n=0; const t=setInterval(()=>{ refresh().then(s=>{
+      if (s.garmin_connected || ++n>150) clearInterval(t); }); }, 2000);
+  });
+}
+function saveAI() {
+  const p = document.querySelector('input[name=ai]:checked').value;
+  post('/save_ai', {provider:p}).then(r => { msg('#m-ai', r.ok?('Saved. '+(r.status||'')):'Error', ''); refresh(); });
+}
+document.querySelectorAll('input[name=ai]').forEach(r => r.addEventListener('change', e=>{
+  const api = e.target.value.endsWith('_api');
+  const n=$('#api-note'); n.style.display = api?'block':'none';
+  if (api) n.textContent = 'Set your key as an environment variable (ANTHROPIC_API_KEY or '
+    + 'OPENAI_API_KEY) in ~/.zshrc — it is never stored in the project.';
+}));
+function saveImsg() {
+  post('/save_imessage', {handle:$('#handle').value, race_name:$('#race').value, race_date:$('#racedate').value})
+    .then(r => { msg('#m-imsg', r.ok?'Saved.':('Error: '+r.error), ''); refresh(); });
+}
+function openFDA(){ post('/open_fda').then(()=>msg('#m-perm','System Settings opened. Add your project .venv/bin/python, toggle it ON, then click Re-check permission.','')); }
+function testImsg(){ post('/test_imessage').then(r=> msg('#m-perm', r.ok?'Test sent ✓ — check your messages.':('Could not send: '+(r.detail||r.error)), r.ok?'':'')); }
+function saveTime(){ const [h,m]=$('#time').value.split(':'); post('/set_time',{hour:+h,minute:+m}).then(r=>{msg('#m-time','Saved: '+r.morning,''); refresh();}); }
+function backfill(){ const y=+$('#years').value||3; $('#btn-backfill').disabled=true;
+  post('/backfill',{years:y}).then(r=>{ msg('#m-data', r.message||r.error,''); $('#btn-backfill').disabled=false; }); }
+function installSvc(){ post('/install_services').then(r=>{ msg('#m-svc', r.ok?(r.message||'Installed.'):('Error: '+r.error),''); refresh(); }); }
+
+refresh();
+setInterval(refresh, 8000);
+</script>
+</body>
+</html>
