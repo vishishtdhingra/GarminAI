@@ -23,9 +23,8 @@ sys.path.insert(0, str(HERE))
 import garmin_sync as gsync
 import claude_brain
 import imessage
-from garmin_common import DATA_JSON, load_client, set_title
+from garmin_common import DATA_JSON, load_client, set_title, load_bot_config
 
-CONFIG = HERE / "bot_config.json"
 SEEN = HERE / ".workout_seen.json"
 PULL_DAYS = 2  # only ever comment on workouts from the last couple of days
 
@@ -49,7 +48,7 @@ def save_seen(s: set) -> None:
 
 def main() -> int:
     set_title("GarminAI-workouts")
-    cfg = json.loads(CONFIG.read_text())
+    cfg = load_bot_config()
     handle = cfg["imessage_handle"]
     prefix = cfg.get("bot_prefix", "🤖")
 

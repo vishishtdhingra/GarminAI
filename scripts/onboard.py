@@ -23,16 +23,13 @@ import os
 import subprocess
 import sys
 from datetime import date, timedelta
-from pathlib import Path
 
 import ai
-from garmin_common import ROOT, TOKENSTORE
+from garmin_common import ROOT, TOKENSTORE, load_bot_config, save_bot_config
 
 IS_MAC = sys.platform == "darwin"
 SCRIPTS = ROOT / "scripts"
 AI_CONFIG = SCRIPTS / "ai_config.json"
-BOT_CONFIG = SCRIPTS / "bot_config.json"
-BOT_EXAMPLE = SCRIPTS / "bot_config.example.json"
 NSTEPS = 6
 
 
@@ -60,21 +57,6 @@ def yesno(prompt: str, default_yes: bool = True) -> bool:
     return default_yes if not raw else raw.startswith("y")
 
 
-def _load_bot_cfg() -> dict:
-    for p in (BOT_CONFIG, BOT_EXAMPLE):
-        if p.exists():
-            try:
-                cfg = json.loads(p.read_text())
-                cfg.pop("_comment", None)
-                return cfg
-            except Exception:  # noqa: BLE001
-                pass
-    return {}
-
-
-def _save_bot_cfg(cfg: dict) -> None:
-    cfg.pop("_comment", None)
-    BOT_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
 
 
 # --- Step 1: Garmin ----------------------------------------------------------
@@ -153,7 +135,7 @@ def step_imessage() -> None:
         print("Skipped. You can edit scripts/bot_config.json later.")
         return
 
-    cfg = _load_bot_cfg()
+    cfg = load_bot_config()
     print("\nBest handle is your Apple ID EMAIL — it reaches you on any device signed")
     print("into iMessage, even if your phone number/SIM changes (e.g. when travelling).")
     handle = input("Your iMessage handle (Apple ID email, or phone +countrycode): ").strip()
@@ -167,7 +149,7 @@ def step_imessage() -> None:
         cfg["race_date"] = d
     cfg.setdefault("poll_seconds", 4)
     cfg.setdefault("bot_prefix", "🤖")
-    _save_bot_cfg(cfg)
+    save_bot_config(cfg)
     print("Saved → scripts/bot_config.json (git-ignored).")
 
     # The two permissions macOS requires — these CANNOT be scripted; you click.
@@ -192,7 +174,7 @@ def step_time() -> None:
         print("The scheduled morning iMessage is macOS-only, so there's no time to set")
         print("here. On Windows you can schedule a daily data sync instead (README).")
         return
-    cfg = _load_bot_cfg()
+    cfg = load_bot_config()
     cur = f"{int(cfg.get('morning_hour', 7)):02d}:{int(cfg.get('morning_minute', 25)):02d}"
     while True:
         raw = input(f"Morning time, 24h HH:MM [{cur}]: ").strip()
@@ -207,7 +189,7 @@ def step_time() -> None:
             pass
         print("  Please enter a time like 07:25.")
     cfg["morning_hour"], cfg["morning_minute"] = h, m
-    _save_bot_cfg(cfg)
+    save_bot_config(cfg)
     print(f"Saved → brief time {h:02d}:{m:02d}. (The installer schedules a wake then.)")
 
 

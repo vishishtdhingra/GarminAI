@@ -17,7 +17,7 @@ import json
 import statistics as st
 from datetime import date, datetime, timedelta
 
-from garmin_common import DATA_JSON, humanize, m_to_km, m_to_miles, pace_per_km
+from garmin_common import DATA_JSON, humanize, m_to_km, pace_per_km
 
 ZONES = ["Rest", "Easy", "Moderate", "Hard"]
 

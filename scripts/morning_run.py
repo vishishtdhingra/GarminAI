@@ -29,8 +29,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from garmin_common import load_bot_config, set_title  # noqa: E402
+
 STATE = HERE / ".morning_state.json"
-BOT_CONFIG = HERE / "bot_config.json"
 DEFAULT_HOUR, DEFAULT_MIN = 7, 28
 WINDOW_HOURS = 14  # fire on the first wake from the morning time until ~evening,
                    # so a laptop that was asleep all morning still delivers that day
@@ -43,14 +44,11 @@ def log(msg: str) -> None:
 
 def _morning_target() -> tuple[int, int]:
     """When 'morning' is, in LOCAL time. Optional override in bot_config.json."""
-    h, m = DEFAULT_HOUR, DEFAULT_MIN
+    cfg = load_bot_config()
     try:
-        cfg = json.loads(BOT_CONFIG.read_text())
-        h = int(cfg.get("morning_hour", h))
-        m = int(cfg.get("morning_minute", m))
-    except Exception:  # noqa: BLE001
-        pass
-    return h, m
+        return int(cfg.get("morning_hour", DEFAULT_HOUR)), int(cfg.get("morning_minute", DEFAULT_MIN))
+    except (TypeError, ValueError):
+        return DEFAULT_HOUR, DEFAULT_MIN
 
 
 def _load_state() -> dict:
@@ -113,7 +111,6 @@ def run_routine() -> int:
 
 
 def main(argv: list[str]) -> int:
-    from garmin_common import set_title
     set_title("GarminAI-morning")
     force = "--force" in argv
     if not force and not _should_run_now():

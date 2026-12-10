@@ -22,9 +22,7 @@ sys.path.insert(0, str(HERE))
 import brief
 import garmin_sync as gsync
 import imessage
-from garmin_common import DATA_JSON, load_client, set_title
-
-CONFIG = HERE / "bot_config.json"
+from garmin_common import DATA_JSON, load_client, set_title, load_bot_config
 
 
 def log(msg: str) -> None:
@@ -66,7 +64,7 @@ def main() -> int:
     if w.get("sleep_hours") is None:
         return 0  # still not available — try again next run
 
-    cfg = json.loads(CONFIG.read_text())
+    cfg = load_bot_config()
     lines = ["🛌 Last night's sleep just synced —"] + brief.sleep_detail_lines(w)
     ok, detail = imessage.send(cfg["imessage_handle"], cfg.get("bot_prefix", "") + "\n".join(lines))
     log(f"sleep follow-up: {'sent' if ok else 'FAIL ' + detail}")

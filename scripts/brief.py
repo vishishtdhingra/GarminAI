@@ -13,9 +13,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import garmin_stats as gs
-from garmin_common import fmt_clock, fmt_hms
-
-CONFIG = Path(__file__).with_name("bot_config.json")
+from garmin_common import fmt_clock, fmt_hms, load_bot_config
 
 SESSION_SUGGESTION = {
     "Hard": "Good day for your hard session — intervals or a strong effort.",
@@ -54,10 +52,6 @@ QUOTES = {
 def _quote(verdict: str) -> str:
     pool = QUOTES.get(verdict, QUOTES["Moderate"])
     return pool[date.today().toordinal() % len(pool)]  # rotates daily, stable within a day
-
-
-def _cfg() -> dict:
-    return json.loads(CONFIG.read_text())
 
 
 SLEEP_STATE = Path(__file__).with_name(".sleep_state.json")
@@ -110,7 +104,7 @@ def save_sleep_state(d: dict) -> None:
 
 
 def compose() -> str:
-    cfg = _cfg()
+    cfg = load_bot_config()
     s = gs.build()
     r = s["daily_read"]
     lr = s["latest_recovery"]
@@ -174,7 +168,7 @@ def compose() -> str:
 
 def send_brief() -> tuple[bool, str]:
     import imessage
-    cfg = _cfg()
+    cfg = load_bot_config()
     today, sleep_rec = last_night(gs.load_data())
     text = cfg.get("bot_prefix", "") + compose()
     ok, detail = imessage.send(cfg["imessage_handle"], text)

@@ -23,21 +23,14 @@ from pathlib import Path
 
 import ai
 import imessage
+from garmin_common import load_bot_config, set_title
 
 HERE = Path(__file__).resolve().parent
 STATE = HERE / ".health_state.json"
-BOT_CONFIG = HERE / "bot_config.json"
 
 
 def log(msg: str) -> None:
     print(f"{datetime.now().isoformat(timespec='seconds')}  {msg}", flush=True)
-
-
-def _cfg() -> dict:
-    try:
-        return json.loads(BOT_CONFIG.read_text())
-    except Exception:  # noqa: BLE001
-        return {}
 
 
 def _load_state() -> dict:
@@ -55,7 +48,7 @@ def _save_state(d: dict) -> None:
 
 
 def _notify(text: str) -> None:
-    cfg = _cfg()
+    cfg = load_bot_config()
     handle = cfg.get("imessage_handle")
     prefix = cfg.get("bot_prefix", "🤖")
     if not handle:
@@ -91,6 +84,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    from garmin_common import set_title
     set_title("GarminAI-health")
     raise SystemExit(main())

@@ -16,7 +16,6 @@ Remove everything again with:
 
 from __future__ import annotations
 
-import json
 import plistlib
 import subprocess
 import sys
@@ -24,19 +23,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 PY = str(ROOT / ".venv" / "bin" / "python")
 LOGS = ROOT / "logs"
 LAUNCH_AGENTS = Path.home() / "Library" / "LaunchAgents"
 PREFIX = "com.garminai"          # label prefix for all services
-BOT_CONFIG = SCRIPTS / "bot_config.json"
 DEFAULT_HOUR, DEFAULT_MIN = 7, 25
+
+from garmin_common import load_bot_config  # noqa: E402
 
 
 def _morning_time() -> tuple[int, int]:
+    cfg = load_bot_config()
     try:
-        cfg = json.loads(BOT_CONFIG.read_text())
         return int(cfg.get("morning_hour", DEFAULT_HOUR)), int(cfg.get("morning_minute", DEFAULT_MIN))
-    except Exception:  # noqa: BLE001
+    except (TypeError, ValueError):
         return DEFAULT_HOUR, DEFAULT_MIN
 
 

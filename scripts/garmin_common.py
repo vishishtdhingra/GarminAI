@@ -8,7 +8,7 @@ on Garmin. We only call get_* methods that read your own data.
 
 from __future__ import annotations
 
-import os
+import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -20,6 +20,29 @@ DATA_DIR = ROOT / "garmin"                 # your data lives here
 WELLNESS_DIR = DATA_DIR / "wellness"
 WORKOUTS_DIR = DATA_DIR / "workouts"
 DATA_JSON = DATA_DIR / "data.json"
+
+BOT_CONFIG = Path(__file__).with_name("bot_config.json")          # personal, git-ignored
+BOT_CONFIG_EXAMPLE = Path(__file__).with_name("bot_config.example.json")
+
+
+# --- Config ------------------------------------------------------------------
+def load_bot_config(fallback_to_example: bool = True) -> dict:
+    """Return bot_config.json as a dict (or the committed example, or {})."""
+    candidates = [BOT_CONFIG] + ([BOT_CONFIG_EXAMPLE] if fallback_to_example else [])
+    for path in candidates:
+        try:
+            cfg = json.loads(path.read_text())
+        except FileNotFoundError:
+            continue
+        cfg.pop("_comment", None)
+        return cfg
+    return {}
+
+
+def save_bot_config(cfg: dict) -> None:
+    """Write bot_config.json (dropping the throwaway _comment key)."""
+    cfg.pop("_comment", None)
+    BOT_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
 
 
 # --- Process title -----------------------------------------------------------

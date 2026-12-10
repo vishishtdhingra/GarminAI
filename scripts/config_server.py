@@ -35,31 +35,15 @@ PAGE = HERE / "configure.html"
 PORT = 8766
 
 import ai  # noqa: E402
-from garmin_common import TOKENSTORE, DATA_JSON, set_title  # noqa: E402
+from garmin_common import (  # noqa: E402
+    TOKENSTORE, DATA_JSON, set_title, load_bot_config, save_bot_config,
+)
 
 AI_CONFIG = HERE / "ai_config.json"
-BOT_CONFIG = HERE / "bot_config.json"
 IS_MAC = sys.platform == "darwin"
 
 
 # --- small helpers -----------------------------------------------------------
-def _bot_cfg() -> dict:
-    for p in (BOT_CONFIG, HERE / "bot_config.example.json"):
-        if p.exists():
-            try:
-                c = json.loads(p.read_text())
-                c.pop("_comment", None)
-                return c
-            except Exception:  # noqa: BLE001
-                pass
-    return {}
-
-
-def _save_bot_cfg(cfg: dict) -> None:
-    cfg.pop("_comment", None)
-    BOT_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
-
-
 def _garmin_connected() -> bool:
     return TOKENSTORE.exists() and any(TOKENSTORE.iterdir())
 
@@ -91,7 +75,7 @@ def _data_summary() -> dict:
 
 
 def status() -> dict:
-    cfg = _bot_cfg()
+    cfg = load_bot_config()
     return {
         "is_mac": IS_MAC,
         "garmin_connected": _garmin_connected(),
@@ -190,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "status": ai.status()})
 
     def _save_imessage(self, b):
-        cfg = _bot_cfg()
+        cfg = load_bot_config()
         if "handle" in b:
             cfg["imessage_handle"] = (b.get("handle") or "").strip()
         if b.get("race_name") is not None:
@@ -199,19 +183,19 @@ class Handler(BaseHTTPRequestHandler):
             cfg["race_date"] = b.get("race_date", "")
         cfg.setdefault("poll_seconds", 4)
         cfg.setdefault("bot_prefix", "🤖")
-        _save_bot_cfg(cfg)
+        save_bot_config(cfg)
         self._send(200, {"ok": True})
 
     def _set_time(self, b):
-        cfg = _bot_cfg()
+        cfg = load_bot_config()
         cfg["morning_hour"] = max(0, min(23, int(b.get("hour", 7))))
         cfg["morning_minute"] = max(0, min(59, int(b.get("minute", 25))))
-        _save_bot_cfg(cfg)
+        save_bot_config(cfg)
         self._send(200, {"ok": True, "morning":
                          f"{cfg['morning_hour']:02d}:{cfg['morning_minute']:02d}"})
 
     def _test_imessage(self):
-        cfg = _bot_cfg()
+        cfg = load_bot_config()
         handle = cfg.get("imessage_handle", "")
         if not handle:
             self._send(400, {"ok": False, "error": "Set your iMessage handle first."})

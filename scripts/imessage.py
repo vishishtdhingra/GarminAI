@@ -130,7 +130,6 @@ def read_since(rowid: int, handle: str | None = None) -> list[dict]:
 
 if __name__ == "__main__":
     # Quick manual test: print the last few messages.
-    import sys
     start = max_rowid() - 20
     for m in read_since(start):
         who = "me" if m["is_from_me"] else (m["handle"] or "?")
